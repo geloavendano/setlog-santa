@@ -128,13 +128,6 @@
   }
   .countdown { display: block; margin-top: 4px; color: var(--red); font-weight: 700; }
   .countdown:empty { display: none; }
-  .progress {
-    width: fit-content; margin: 16px auto 0; padding: 6px 14px;
-    background: var(--card); color: var(--muted);
-    border-radius: 999px; font-size: 14px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
-  }
-  .progress:empty { display: none; }
 
   /* Upside-down smiley in a Santa hat, bouncing around the screen.
      It floats above everything but ignores taps, so it never blocks a button. */
@@ -197,7 +190,6 @@
     <button class="link" id="backBtn">← Not you? Go back</button>
   </section>
 
-  <p class="progress" id="progress"></p>
 </main>
 
 <div class="buddy" id="buddy" aria-hidden="true">
@@ -334,8 +326,6 @@
       b.addEventListener('click', () => choose(p));
       box.append(b);
     }
-    const done = people.filter((p) => p.has_drawn).length;
-    $('progress').textContent = `${done} of ${people.length} have picked`;
   }
 
   function showError(msg) {

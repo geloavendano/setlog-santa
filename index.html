@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Setlog Santa</title>
+<meta name="description" content="Draw a name for the Setlog gift exchange.">
+<meta name="theme-color" content="#b3262d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f3b2a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    /* Wrapping paper: red with white + gold stars, a gold ribbon down the middle */
+    --paper: #b3262d;
+    --paper-stripe: rgba(255, 255, 255, .07);
+    --ribbon: #e8b84a;
+    --ribbon-edge: #c8952a;
+    --wrap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M30 21L32.23 26.93L38.56 27.22L33.61 31.17L35.29 37.28L30 33.8L24.71 37.28L26.39 31.17L21.44 27.22L27.77 26.93Z' fill='%23fff' fill-opacity='.85'/%3E%3Cpath transform='translate(60 60)' d='M30 21L32.23 26.93L38.56 27.22L33.61 31.17L35.29 37.28L30 33.8L24.71 37.28L26.39 31.17L21.44 27.22L27.77 26.93Z' fill='%23f2c14e'/%3E%3Ccircle cx='90' cy='30' r='2.5' fill='%23fff' fill-opacity='.5'/%3E%3Ccircle cx='30' cy='90' r='2.5' fill='%23f2c14e' fill-opacity='.7'/%3E%3C/svg%3E");
+    --bg: #fbf6ee;
+    --card: #ffffff;
+    --ink: #1f2a24;
+    --muted: #6b746e;
+    --red: #b3262d;
+    --red-ink: #ffffff;
+    --green: #1f6b45;
+    --line: #e7dfd2;
+    --chip: #f3ece1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      /* Dark mode: deep green paper, same stars and ribbon */
+      --paper: #0f3b2a;
+      --paper-stripe: rgba(255, 255, 255, .04);
+      --bg: #121815;
+      --card: #1b231f;
+      --ink: #eef2ee;
+      --muted: #9aa59e;
+      --red: #e0545a;
+      --red-ink: #1a0b0c;
+      --green: #6fcf97;
+      --line: #2b3530;
+      --chip: #232c27;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background-color: var(--paper);
+    background-image:
+      /* ribbon: a gold band with darker edges, centred behind the column */
+      linear-gradient(90deg,
+        transparent calc(50% - 22px), var(--ribbon-edge) calc(50% - 22px),
+        var(--ribbon-edge) calc(50% - 19px), var(--ribbon) calc(50% - 19px),
+        var(--ribbon) calc(50% + 19px), var(--ribbon-edge) calc(50% + 19px),
+        var(--ribbon-edge) calc(50% + 22px), transparent calc(50% + 22px)),
+      /* faint diagonal sheen stripes, like printed paper */
+      repeating-linear-gradient(45deg, transparent 0 24px, var(--paper-stripe) 24px 30px),
+      var(--wrap);
+    background-size: auto, auto, 120px 120px;
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) 16px 32px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main { width: 100%; max-width: 420px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+  }
+  /* The header is a gift tag: a hole punched in the top, dashed inner edge */
+  .gift-tag {
+    position: relative;
+    margin-bottom: 16px;
+    padding-top: 28px;
+    text-align: center;
+    outline: 1.5px dashed var(--line);
+    outline-offset: -8px;
+  }
+  .gift-tag::before {
+    content: "";
+    position: absolute; top: 10px; left: 50%;
+    width: 10px; height: 10px; margin-left: -5px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .3);
+  }
+  .label { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
+  .names { display: grid; gap: 8px; }
+  .name {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 14px 16px; min-height: 52px;
+    background: var(--chip); color: var(--ink);
+    border: 1px solid transparent; border-radius: 12px;
+    font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  .name:hover { border-color: var(--line); }
+  .name:focus-visible, .btn:focus-visible, .link:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .btn {
+    display: block; width: 100%; min-height: 52px; margin-top: 16px;
+    background: var(--red); color: var(--red-ink);
+    border: 0; border-radius: 12px;
+    font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .link {
+    background: none; border: 0; padding: 8px 0; margin-top: 12px;
+    color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer;
+  }
+  .reveal { text-align: center; padding: 8px 0; }
+  .reveal .gift { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+  .reveal .who { font-size: 40px; font-weight: 800; color: var(--red); letter-spacing: -0.02em; margin: 4px 0 8px; }
+  .reveal.pop .who { animation: pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .reveal.pop .who { animation: none; } }
+  .note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+  .reminder {
+    margin: 16px 0 0; padding: 12px 14px;
+    background: var(--chip); border-radius: 12px;
+    font-size: 14px; line-height: 1.45; text-align: left;
+  }
+  .countdown { display: block; margin-top: 4px; color: var(--red); font-weight: 700; }
+  .countdown:empty { display: none; }
+  .progress {
+    width: fit-content; margin: 16px auto 0; padding: 6px 14px;
+    background: var(--card); color: var(--muted);
+    border-radius: 999px; font-size: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+  }
+  .progress:empty { display: none; }
+
+  /* Upside-down smiley in a Santa hat, bouncing around the screen.
+     It floats above everything but ignores taps, so it never blocks a button. */
+  .buddy {
+    position: fixed; left: 0; top: 0; z-index: 10;
+    width: 72px; height: 89px;
+    pointer-events: none;
+    will-change: transform;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .28));
+  }
+  .buddy svg { display: block; width: 100%; height: 100%; }
+  .buddy.boing svg { animation: boing .28s ease-out; }
+  @keyframes boing {
+    0%   { transform: scale(1, 1); }
+    35%  { transform: scale(1.14, .86); }
+    70%  { transform: scale(.95, 1.05); }
+    100% { transform: scale(1, 1); }
+  }
+  .error { color: var(--red); font-size: 14px; margin-top: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="card gift-tag">
+    <h1>Setlog Santa</h1>
+    <p class="sub">Pick your name, then choose who you're giving a gift to. Keep it a secret!</p>
+    <p class="reminder" id="reminder">
+      💬 Keep sharing your days and your wishes on <strong>Setlog</strong> until
+      <strong>December 10</strong>. Your Santa is listening!
+      <span class="countdown" id="countdown"></span>
+    </p>
+  </header>
+
+  <!-- Step 1: who are you? -->
+  <section class="card" id="pick">
+    <p class="label">Who are you?</p>
+    <div class="names" id="names"><p class="note">Loading…</p></div>
+  </section>
+
+  <!-- Step 2: draw / reveal -->
+  <section class="card" id="draw" hidden>
+    <p class="label" id="hello"></p>
+    <div id="ready">
+      <p style="margin:0 0 12px">Who do you want to give a gift to? You can't change it after.</p>
+      <div class="names" id="options"><p class="note">Loading…</p></div>
+    </div>
+    <div id="already" hidden>
+      <p style="margin:0">You've already picked someone.</p>
+      <button class="btn" id="showBtn">Show me again</button>
+    </div>
+    <div class="reveal" id="result" hidden>
+      <div class="gift">🎁</div>
+      <p class="note" style="margin:0">You're giving a gift to</p>
+      <div class="who" id="who"></div>
+      <p class="note" id="hint"></p>
+      <p class="note">Screenshot it if you like, then close this page.</p>
+    </div>
+    <p class="error" id="drawErr" hidden></p>
+    <button class="link" id="backBtn">← Not you? Go back</button>
+  </section>
+
+  <p class="progress" id="progress"></p>
+</main>
+
+<div class="buddy" id="buddy" aria-hidden="true">
+  <svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg">
+    <!-- face (its colour changes on every bounce) -->
+    <circle id="face" cx="50" cy="48" r="44" fill="#5fe08a"/>
+    <!-- upside-down smile: a wide arch near the top edge, half the face across -->
+    <path d="M22 52 A28 28 0 0 1 78 52" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round"/>
+    <!-- oblong eyes, low on the face, with a gap between them -->
+    <ellipse cx="40" cy="70" rx="4" ry="7" fill="#111"/>
+    <ellipse cx="60" cy="70" rx="4" ry="7" fill="#111"/>
+    <!-- Santa hat, flipped to sit under the face, because the face is upside down -->
+    <g transform="rotate(180 50 63)">
+      <path d="M20 40 Q38 0 88 12 Q72 22 82 38 Z" fill="#e3263d" stroke="#5c0a14" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M28 34 Q42 10 74 14" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4" stroke-linecap="round"/>
+      <rect x="13" y="33" width="74" height="15" rx="7.5" fill="#fff" transform="rotate(-5 50 40)"/>
+      <circle cx="89" cy="13" r="7.5" fill="#fff"/>
+    </g>
+  </svg>
+</div>
+
+<script>
+  // Public (anon) key: safe to ship in a static page. Tables are RLS-locked;
+  // the page can only call the two functions in the setlog_santa schema.
+  const SUPABASE_URL = 'https://ljebzcgfydaknyekwlqv.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxqZWJ6Y2dmeWRha255ZWt3bHF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk2MzMyNjUsImV4cCI6MjA5NTIwOTI2NX0.rXqFC1e-G5ojDdJQKCF5RgH1QwYQJ1Fn0t1mG_URZxo';
+  const SCHEMA = 'setlog_santa';
+
+  async function rpc(fn, args) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        'Content-Profile': SCHEMA, // tells PostgREST which schema the function lives in
+      },
+      body: JSON.stringify(args || {}),
+    });
+    const body = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((body && body.message) || `Request failed (${res.status})`);
+    return body;
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  // Sharing on Setlog runs until the end of December 10 (viewer's local time).
+  const DEADLINE = new Date(2026, 11, 10); // months are 0-based: 11 = December
+  function daysUntilDeadline() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((DEADLINE - today) / 86400000);
+  }
+  (function showCountdown() {
+    const d = daysUntilDeadline();
+    if (d < 0) { $('reminder').hidden = true; return; } // past Dec 10: hide it
+    $('countdown').textContent =
+      d === 0 ? 'Today is the last day!' : d === 1 ? '1 day left' : `${d} days left`;
+  })();
+
+  // Bounce the Santa smiley around the screen, screensaver style.
+  (function bounceBuddy() {
+    const el = $('buddy');
+    const face = $('face');
+    const W = 72, H = 89;
+    // Bright Setlog-style colours; the face moves to the next one on every bounce.
+    const COLORS = ['#5fe08a', '#f472d0', '#ffd84d', '#5bc8ff', '#ff9f43', '#b18cff'];
+    let colorIndex = 0;
+    const viewW = () => document.documentElement.clientWidth;
+    const viewH = () => window.innerHeight;
+
+    // People who turned on "reduce motion" get a still smiley in the corner.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.style.transform = `translate(${viewW() - W - 12}px, ${viewH() - H - 12}px)`;
+      return;
+    }
+
+    let x = Math.random() * (viewW() - W);
+    let y = Math.random() * (viewH() - H);
+    let vx = (Math.random() < .5 ? -1 : 1) * 110; // pixels per second
+    let vy = (Math.random() < .5 ? -1 : 1) * 85;
+    let last = performance.now();
+
+    function boing() {
+      colorIndex = (colorIndex + 1) % COLORS.length;
+      face.setAttribute('fill', COLORS[colorIndex]);
+      el.classList.remove('boing');
+      void el.offsetWidth; // restart the squash animation
+      el.classList.add('boing');
+    }
+
+    function step(now) {
+      const dt = Math.min((now - last) / 1000, 0.05); // cap jumps after a hidden tab
+      last = now;
+      x += vx * dt;
+      y += vy * dt;
+
+      const maxX = viewW() - W, maxY = viewH() - H;
+      let hit = false;
+      if (x < 0)         { x = 0;    vx =  Math.abs(vx); hit = true; }
+      else if (x > maxX) { x = maxX; vx = -Math.abs(vx); hit = true; }
+      if (y < 0)         { y = 0;    vy =  Math.abs(vy); hit = true; }
+      else if (y > maxY) { y = maxY; vy = -Math.abs(vy); hit = true; }
+      if (hit) boing();
+
+      const tilt = vx > 0 ? 8 : -8; // leans the way it's travelling
+      el.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg)`;
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  })();
+  let me = null;
+  let people = [];
+
+  async function loadStatus() {
+    try {
+      people = await rpc('status');
+    } catch (e) {
+      $('names').innerHTML = '';
+      const p = document.createElement('p');
+      p.className = 'error';
+      p.textContent = 'Could not load names: ' + e.message;
+      $('names').append(p);
+      return;
+    }
+    const box = $('names');
+    box.innerHTML = '';
+    for (const p of people) {
+      const b = document.createElement('button');
+      b.className = 'name';
+      b.type = 'button';
+      // No "picked / not yet" label: showing who has picked can give away who picked whom.
+      b.textContent = p.name;
+      b.addEventListener('click', () => choose(p));
+      box.append(b);
+    }
+    const done = people.filter((p) => p.has_drawn).length;
+    $('progress').textContent = `${done} of ${people.length} have picked`;
+  }
+
+  function showError(msg) {
+    $('drawErr').textContent = msg;
+    $('drawErr').hidden = !msg;
+  }
+
+  function reveal(name) {
+    $('ready').hidden = true;
+    $('already').hidden = true;
+    $('who').textContent = name;
+    $('hint').textContent = daysUntilDeadline() >= 0
+      ? `Watch what ${name} shares on Setlog until December 10 for gift ideas 👀`
+      : '';
+    $('result').hidden = false;
+    $('result').classList.remove('pop');
+    void $('result').offsetWidth; // restart the animation
+    $('result').classList.add('pop');
+  }
+
+  // Only names that are still allowed are listed. Taken names and names the
+  // rules block look the same (absent), so nobody can work out who picked whom.
+  async function loadOptions() {
+    const box = $('options');
+    box.innerHTML = '<p class="note">Loading…</p>';
+    let names;
+    try {
+      names = await rpc('options', { p_giver: me });
+    } catch (e) {
+      box.innerHTML = '';
+      showError('Could not load names: ' + e.message);
+      return;
+    }
+    box.innerHTML = '';
+    if (!names.length) {
+      box.innerHTML = '<p class="note">No names available right now. Try again in a moment.</p>';
+      return;
+    }
+    for (const { name } of names) {
+      const b = document.createElement('button');
+      b.className = 'name';
+      b.type = 'button';
+      b.textContent = name;
+      b.addEventListener('click', () => pick(name, b));
+      box.append(b);
+    }
+  }
+
+  async function pick(name, btn) {
+    if (!confirm(`${me}, give a gift to ${name}?\n\nYou can't change this later.`)) return;
+    const all = $('options').querySelectorAll('button');
+    all.forEach((b) => (b.disabled = true));
+    showError('');
+    try {
+      reveal(await rpc('choose', { p_giver: me, p_recipient: name }));
+    } catch (e) {
+      showError(e.message);
+      loadOptions(); // someone may have just taken that name; refresh the list
+    }
+  }
+
+  function choose(p) {
+    me = p.name;
+    $('hello').textContent = `Hi ${p.name} 👋`;
+    $('ready').hidden = p.has_drawn;
+    $('already').hidden = !p.has_drawn;
+    $('result').hidden = true;
+    showError('');
+    $('pick').hidden = true;
+    $('draw').hidden = false;
+    if (!p.has_drawn) loadOptions();
+  }
+
+  $('showBtn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    showError('');
+    try {
+      reveal(await rpc('my_pick', { p_giver: me }));
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $('backBtn').addEventListener('click', () => {
+    me = null;
+    $('draw').hidden = true;
+    $('pick').hidden = false;
+    loadStatus();
+  });
+
+  loadStatus();
+</script>
+</body>
+</html>

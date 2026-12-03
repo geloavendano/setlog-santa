@@ -162,6 +162,13 @@
     </p>
   </header>
 
+  <!-- Shown instead of the name list once all five have picked -->
+  <section class="card" id="closed" hidden>
+    <p class="label">The draw is closed</p>
+    <p style="margin:0">Everyone has picked their giftee. See you at the exchange!</p>
+    <button class="link" id="lookupBtn">Forgot who you're giving to? Look it up</button>
+  </section>
+
   <!-- Step 1: who are you? -->
   <section class="card" id="pick">
     <p class="label">Who are you?</p>
@@ -326,7 +333,19 @@
       b.addEventListener('click', () => choose(p));
       box.append(b);
     }
+    // Once everyone has picked, close the draw. The list stays reachable via
+    // "Look it up" so people can still check who they're giving to.
+    const allDone = people.length > 0 && people.every((p) => p.has_drawn);
+    $('closed').hidden = !allDone || lookingUp;
+    $('pick').hidden = allDone && !lookingUp;
   }
+
+  let lookingUp = false;
+  $('lookupBtn').addEventListener('click', () => {
+    lookingUp = true;
+    $('closed').hidden = true;
+    $('pick').hidden = false;
+  });
 
   function showError(msg) {
     $('drawErr').textContent = msg;
